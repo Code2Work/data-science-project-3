@@ -21,15 +21,19 @@ pip install -r requirements.txt
 
 ## Veritabanı Kurulumu
 
+Tablolar ve veriler `scripts/setup.sql` dosyasında.
+
 1. PostgreSQL'in bilgisayarınızda kurulu ve çalışır durumda olduğundan emin olun.
-2. `scripts/init_db.py` dosyasındaki SQL komutlarını sırasıyla kendi local veritabanınızda çalıştırın.
+2. Tabloları kurun (iki yoldan biri):
+   - **pgAdmin ile:** `scripts/setup.sql` dosyasını Query Tool'da açın ve **tamamını tek seferde** çalıştırın (F5). Komutları tek tek seçip çalıştırmayın.
+   - **Terminalden:** `data/question.py` içindeki şifreyi kendi şifrenizle değiştirin, sonra `python scripts/init_db.py` çalıştırın.
 3. Tabloların doğru oluştuğundan emin olmak için her tabloya birer `SELECT *` sorgusu atın.
 
 > **Not:** `data/question.py` içindeki `connect_db()` fonksiyonunda veritabanı bağlantı bilgileri var.
 > Localinizde test ederken kendi bilgilerinizle değiştirin.
 > **Pushlarken bu bilgileri varsayılan haliyle bırakın.**
 
-> **Not:** `init_db.py` her çalıştığında tabloları baştan oluşturur. Veriler bozulursa ya da başka projenin tabloları karışırsa tekrar çalıştırman yeterli.
+> **Not:** `setup.sql` her çalıştığında tabloları silip baştan kurar; tekrar çalıştırmak güvenlidir. Testler beklenmedik şekilde kalıyorsa, aynı satırlar iki kez görünüyorsa ya da başka projenin tabloları karıştıysa `setup.sql`'in **tamamını** yeniden çalıştırman yeterli. Testi çalıştırdığında tablolardaki satır sayısı yanlışsa çıktı da seni uyarır.
 
 ## Başlangıç Ayarları
 
@@ -111,10 +115,17 @@ python tests/test_question.py
 
 ## İpucu: Ayrı Schema Kullanmak
 
-Localinizdeki PostgreSQL'de başka tablolarla karışmasın istiyorsanız:
+Localinizdeki PostgreSQL'de başka projelerin tablolarıyla karışmasın istiyorsanız (aynı tablo adları başka projelerde de var), tabloları ayrı bir schema'da kurabilirsiniz. `scripts/setup.sql` dosyasının **en başına** şu iki satırı ekleyip dosyanın tamamını çalıştırın:
 
 ```sql
-CREATE SCHEMA data3;
+CREATE SCHEMA IF NOT EXISTS data3;
+SET search_path TO data3;
 ```
 
-Tablo ve sorguların başına schema adını ekleyin (`data3.students`, `data3.courses` vb.). Foreign key tanımlarında da schema adını unutmayın. **Pushlarken schema öneki olmadan bırakın.**
+Tablolar `data3` schema'sında kurulur. Sorgularınızda da schema adını kullanın:
+
+```sql
+SELECT * FROM data3.students;
+```
+
+> **Önemli:** Bu sadece localinizde çalışırken kolaylık için. Pushlarken `setup.sql`'e eklediğiniz iki satırı ve sorgulardaki `data3.` öneklerini kaldırın; GitHub'daki otomatik test (CI) tabloları `public` schema'da kurar.
