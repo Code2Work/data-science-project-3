@@ -46,7 +46,8 @@ INSERT INTO students (first_name, last_name, age, city) VALUES
 ('Ayşe', 'Demir', 23, 'Ankara'),
 ('Mehmet', 'Kaya', 25, 'İzmir'),
 ('Zeynep', 'Çelik', 22, 'Bursa'),
-('Can', 'Öztürk', 24, 'Antalya');
+('Can', 'Öztürk', 24, 'Antalya'),
+('Elif', 'Arslan', 17, 'Eskişehir');  -- henüz hiçbir derse kayıt olmadı
 """)
 
 cur.execute("""
@@ -54,7 +55,8 @@ INSERT INTO courses (course_name, category) VALUES
 ('Veritabanı Temelleri', 'Veritabanı'),
 ('İleri SQL', 'Veritabanı'),
 ('Python Programlama', 'Yazılım'),
-('Web Geliştirme', 'Yazılım');
+('Web Geliştirme', 'Yazılım'),
+('Veri Görselleştirme', 'Veri Bilimi');  -- henüz kaydı olmayan yeni kurs
 """)
 
 cur.execute("""
@@ -64,7 +66,9 @@ INSERT INTO enrollments (student_id, course_id, enrollment_date) VALUES
 (2, 1, '2023-02-01'),
 (3, 3, '2023-04-15'),
 (4, 1, '2023-05-10'),
-(5, 4, '2023-06-20');
+(5, 4, '2023-06-20'),
+(2, 3, '2023-04-28'),
+(3, 2, '2024-01-15');
 """)
 
 
