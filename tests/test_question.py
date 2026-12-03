@@ -76,6 +76,7 @@ def _sayi(x):
 def test_question_1_query():
     result = question_1_query()
     assert all(len(r) == 2 for r in result), "İki sütun bekleniyor: month, count"
+    assert all(hasattr(r[0], 'year') for r in result), "month sütunu tarih olmalı: DATE_TRUNC('month', ...) kullan (metne çevirme)"
     got = [(r[0].year, r[0].month, r[1]) for r in result]
     assert got == [
         (2023, 1, 1), (2023, 2, 1), (2023, 3, 1), (2023, 4, 2),

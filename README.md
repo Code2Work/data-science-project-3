@@ -7,7 +7,7 @@
 
 ### Mac / Linux
 ```bash
-python -m venv venv
+python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -25,7 +25,7 @@ Tablolar ve veriler `scripts/setup.sql` dosyasında.
 
 1. PostgreSQL'in bilgisayarınızda kurulu ve çalışır durumda olduğundan emin olun.
 2. Tabloları kurun (iki yoldan biri):
-   - **pgAdmin ile:** `scripts/setup.sql` dosyasını Query Tool'da açın ve **tamamını tek seferde** çalıştırın (F5). Komutları tek tek seçip çalıştırmayın.
+   - **pgAdmin ile:** Sol menüde **`postgres`** veritabanına sağ tıklayıp **Query Tool**'u açın (testler bu veritabanına bağlanır). `scripts/setup.sql` dosyasını burada açın ve **tamamını tek seferde** çalıştırın (F5). Komutları tek tek seçip çalıştırmayın.
    - **Terminalden:** `data/question.py` içindeki şifreyi kendi şifrenizle değiştirin, sonra `python scripts/init_db.py` çalıştırın.
 3. Tabloların doğru oluştuğundan emin olmak için her tabloya birer `SELECT *` sorgusu atın.
 
@@ -44,7 +44,7 @@ Tablolar ve veriler `scripts/setup.sql` dosyasında.
 
 - Sadece `data/question.py` dosyasında çalışın.
 - Her fonksiyon içindeki boş `cursor.execute('')` satırına SQL sorgunuzu yazın.
-- Diğer dosyaları değiştirmeyin.
+- Diğer dosyaları değiştirmeyin (`tests/test_question.py` içindeki `USER_ID` satırı hariç).
 
 ## Testleri Çalıştırma
 
@@ -52,10 +52,16 @@ Tablolar ve veriler `scripts/setup.sql` dosyasında.
 python watch.py
 ```
 
-Tek seferlik (skorun Kaizu'ya gitmesi için bu komutu kullan, `pytest` ile çalıştırırsan skor gönderilmez):
+Bu komut dosya değişikliklerini izler ve her kaydettiğinizde testleri otomatik çalıştırır. **Skorunu Kaizu'ya da gönderir.**
+
+Tek seferlik çalıştırmak için:
 ```bash
 python tests/test_question.py
 ```
+
+> ⚠️ **Skorun Kaizu'ya gitmesi için** testleri yukarıdaki iki komuttan biriyle çalıştır.
+> `pytest` komutu ya da VS Code'un test butonu sadece testleri çalıştırır, **skoru göndermez.**
+> Göndermeden önce `tests/test_question.py` dosyasının başındaki `USER_ID`'nin kendi ID'n olduğundan emin ol.
 
 ## Tablolar
 
@@ -89,15 +95,17 @@ python tests/test_question.py
 
 1. `DATE_TRUNC` ile ay bazlı kayıt sayılarını listele. (`month`, `count` — aya göre sıralı)
 
-2. `DATE_PART` ile kayıtların sadece **yıl bilgisini** al. (Tek sütun: `year`)
+2. `DATE_PART` ile kayıtların sadece **yıl bilgisini** al. (Tek sütun: `year` — her kayıt için bir satır, tekrar eden yıllar dahil)
 
 ### Bölüm 2: Aggregate Fonksiyonlar
 
 3. Tüm öğrencilerin yaşlarının **toplamını** döndür. (Tek değer: `SUM`)
 
-4. Toplam **kurs sayısını** bul. (`SELECT COUNT(course_id) ...` — tek satır döner)
+4. **courses** tablosundaki toplam **kurs sayısını** bul. (`SELECT COUNT(course_id) FROM courses ...` — tek satır döner)
 
 5. Yaşı **ortalama yaştan büyük** olan öğrencileri getir. (Tüm sütunlar)
+
+   > **İpucu:** Ortalamayı elle yazma; sorgunun içinde ayrı bir `SELECT` ile hesapla (alt sorgu): `WHERE age > (SELECT ... FROM students)`
 
 6. Her kursun **en eski kayıt tarihini** bul. (`course_id`, `first_enrollment`)
 
@@ -105,7 +113,7 @@ python tests/test_question.py
 
 7. Her kurs için öğrencilerin **ortalama yaşlarını** bul. (`course_name`, `avg_age`)
 
-8. **En genç** öğrencinin yaşını getir. (Tek değer: `MIN`)
+8. **students** tablosundaki **en genç** öğrencinin yaşını getir. Hiçbir kursa kaydı olmayanlar dahil tüm öğrencilere bak (JOIN gerekmez). (Tek değer: `MIN`)
 
 9. Her derse kayıt olmuş **öğrenci sayısını** bul. (`course_name`, `student_count`)
 
@@ -115,17 +123,19 @@ python tests/test_question.py
 
 ## İpucu: Ayrı Schema Kullanmak
 
-Localinizdeki PostgreSQL'de başka projelerin tablolarıyla karışmasın istiyorsanız (aynı tablo adları başka projelerde de var), tabloları ayrı bir schema'da kurabilirsiniz. `scripts/setup.sql` dosyasının **en başına** şu iki satırı ekleyip dosyanın tamamını çalıştırın:
+Localinizdeki PostgreSQL'de başka projelerin tablolarıyla karışmasın istiyorsanız (aynı tablo adları başka projelerde de var), bu projenin tablolarını ayrı bir schema'da tutabilirsiniz:
 
-```sql
-CREATE SCHEMA IF NOT EXISTS data3;
-SET search_path TO data3;
-```
+1. `data/question.py` dosyasının başındaki `schema = 'public'` satırını `schema = 'data3'` yapın.
+2. Tabloları kurun (iki yoldan biri):
+   - **Terminalden:** `python scripts/init_db.py` — `data3` schema'sını kendisi oluşturur ve tabloları oraya kurar.
+   - **pgAdmin ile:** `scripts/setup.sql`'i Query Tool'da açın, en başına şu iki satırı ekleyip tamamını çalıştırın. Bu iki satırı dosyaya **kaydetmeyin** (kaydettiyseniz pushlamadan önce silin):
 
-Tablolar `data3` schema'sında kurulur. Sorgularınızda da schema adını kullanın:
+     ```sql
+     CREATE SCHEMA IF NOT EXISTS data3;
+     SET search_path TO data3;
+     ```
+3. Sorgularınızı **schema öneki olmadan** yazın (`data3.` yazmayın). Testler `connect_db()` ile bağlanır ve önce `data3` schema'sına bakar.
 
-```sql
-SELECT * FROM data3.students;
-```
+pgAdmin'de kendi sorgularınızı denerken Query Tool'un başında bir kez `SET search_path TO data3;` çalıştırın, sonra yine öneksiz yazın.
 
-> **Önemli:** Bu sadece localinizde çalışırken kolaylık için. Pushlarken `setup.sql`'e eklediğiniz iki satırı ve sorgulardaki `data3.` öneklerini kaldırın; GitHub'daki otomatik test (CI) tabloları `public` schema'da kurar.
+> Pushlarken `schema = 'data3'` satırını değiştirmenize gerek yok: GitHub'daki otomatik test (CI) `init_db.py` ile tabloları bu schema'da kurar ve testler aynı şekilde çalışır.

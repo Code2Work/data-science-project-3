@@ -3,13 +3,18 @@ import psycopg2
 ## Bu değeri localinde çalışırken kendi passwordün yap. Ama kodu pushlarken 'postgres' olarak bırak.
 password = 'postgres'
 
+## Tabloları ayrı bir schema'ya kurduysan (README → "İpucu: Ayrı Schema Kullanmak") burayı o schema'nın adı yap.
+## Pushlarken değiştirmene gerek yok.
+schema = 'public'
+
 def connect_db():
     conn = psycopg2.connect(
     host="localhost",
     port=5432,
     database="postgres",
     user="postgres",
-    password=password)
+    password=password,
+    options=f"-c search_path={schema},public")
     return conn
 
 # DATE_TRUNC ile ay bazlı kayıt sayılarını listele
@@ -45,7 +50,7 @@ def question_3_query():
     return data
 
 
-# Tüm kurs sayısını bul
+# courses tablosundaki toplam kurs sayısını bul
 def question_4_query():
     connection = connect_db()
     cursor = connection.cursor()
@@ -90,7 +95,7 @@ def question_7_query():
     return data
 
 
-# En genç öğrencinin yaşını getiren sorguyu yazınız.
+# students tablosundaki en genç öğrencinin yaşını getiren sorguyu yazınız.
 def question_8_query():
     connection = connect_db()
     cursor = connection.cursor()
@@ -111,7 +116,7 @@ def question_9_query():
     return data
 
 
-#Tüm kayıt olunmuş derslerin sadece isimlerini getirinz.
+# Tüm kayıt olunmuş derslerin sadece isimlerini getiriniz.
 def question_10_query():
     connection = connect_db()
     cursor = connection.cursor()
